@@ -15,15 +15,14 @@ describe("UNO Game Logic - Complete Test Suite", () => {
   let originalGameActive, originalUnoCalled, originalMessageBoxEl, originalUnoBtnEl;
 
   beforeEach(() => {
-    // Mock global variables that exist in uno.js
+
     global.deck = [];
     global.discardPile = [];
     global.playerHand = [];
     global.opponentHand = [];
     global.gameActive = true;
     global.unoCalled = false;
-    
-    // Mock DOM elements
+
     global.document = {
       getElementById: jest.fn((id) => {
         if (id === 'message-box') return { textContent: '' };
@@ -40,8 +39,7 @@ describe("UNO Game Logic - Complete Test Suite", () => {
         remove: jest.fn()
       }))
     };
-    
-    // Mock the global functions that tests depend on
+
     global.displayMessage = jest.fn();
   });
 
@@ -49,7 +47,6 @@ describe("UNO Game Logic - Complete Test Suite", () => {
     jest.clearAllMocks();
   });
 
-  // --- Deck Creation ---
   describe("createDeck", () => {
     test("should create a deck with 108 cards", () => {
       const deck = createDeck();
@@ -83,8 +80,7 @@ describe("UNO Game Logic - Complete Test Suite", () => {
           numberedCount++;
         }
       }
-      // Each color has: 1 zero + 2 each of 1-9 = 1 + 18 = 19 numbered cards
-      // 4 colors × 19 = 76 numbered cards
+
       expect(numberedCount).toBe(76);
     });
 
@@ -97,13 +93,11 @@ describe("UNO Game Logic - Complete Test Suite", () => {
           actionCount++;
         }
       }
-      // Each color has 2 each of skip, reverse, draw2 = 6 per color
-      // 4 colors × 6 = 24 action cards
+
       expect(actionCount).toBe(24);
     });
   });
 
-  // --- Shuffle ---
   describe("shuffleDeck", () => {
     test("should not change the deck size", () => {
       const originalDeck = createDeck();
@@ -148,7 +142,6 @@ describe("UNO Game Logic - Complete Test Suite", () => {
     });
   });
 
-  // --- Card Playability ---
   describe("isCardPlayable", () => {
     beforeEach(() => {
       global.discardPile = [];
@@ -176,8 +169,6 @@ describe("UNO Game Logic - Complete Test Suite", () => {
     });
   });
 
-
-  // --- UNO Button ---
   describe("UNO button functionality", () => {
     let mockUnoBtn;
 
@@ -199,7 +190,6 @@ describe("UNO Game Logic - Complete Test Suite", () => {
     });
   });
 
-  // --- Action Cards ---
   describe("Action card effects", () => {
     let mockHandleActionCard;
 
@@ -208,13 +198,12 @@ describe("UNO Game Logic - Complete Test Suite", () => {
       global.direction = 1;
       global.playerHand = [];
       global.opponentHand = [];
-      
-      // Mock the handleActionCard function behavior
+
       mockHandleActionCard = (card) => {
         let targetHand = global.currentPlayer === "player" ? global.opponentHand : global.playerHand;
-        
+
         if (card.value === "skip") {
-          // Skip logic is handled in nextTurn
+
         } else if (card.value === "reverse") {
           global.direction *= -1;
         } else if (card.value === "draw2") {
@@ -233,7 +222,7 @@ describe("UNO Game Logic - Complete Test Suite", () => {
       const skipCard = { color: "red", value: "skip" };
       const initialDirection = global.direction;
       mockHandleActionCard(skipCard);
-      expect(global.direction).toBe(initialDirection); // Direction unchanged for skip
+      expect(global.direction).toBe(initialDirection); 
     });
 
     test("should handle reverse card", () => {
@@ -258,19 +247,17 @@ describe("UNO Game Logic - Complete Test Suite", () => {
     });
   });
 
-  // --- Game Flow ---
   describe("Game flow integration", () => {
     test("should maintain game state consistency", () => {
       const deck = createDeck();
       expect(deck.length).toBe(108);
-      
+
       shuffleDeck(deck);
       expect(deck.length).toBe(108);
-      
-      // Simulate dealing cards
+
       const playerCards = deck.splice(0, 7);
       const opponentCards = deck.splice(0, 7);
-      
+
       expect(playerCards.length).toBe(7);
       expect(opponentCards.length).toBe(7);
       expect(deck.length).toBe(94);
@@ -286,7 +273,6 @@ describe("UNO Game Logic - Complete Test Suite", () => {
   });
 });
 
-// --- DOM Integration Tests ---
 describe("DOM Integration Tests", () => {
   let mockPlayerHandEl, mockOpponentHandEl, mockDiscardPileEl, mockRestartBtn;
 
@@ -336,13 +322,11 @@ describe("DOM Integration Tests", () => {
     };
     global.document.createElement = jest.fn(() => mockCardEl);
 
-    // Simulate rendering a player card
     const card = { color: "red", value: "5" };
     const cardIndex = 0;
-    
-    // This simulates what renderHand does for player cards
+
     mockCardEl.setAttribute("data-testid", `player-card-${cardIndex}`);
-    
+
     expect(mockCardEl.setAttribute).toHaveBeenCalledWith("data-testid", "player-card-0");
   });
 
@@ -354,10 +338,9 @@ describe("DOM Integration Tests", () => {
     };
     global.document.createElement = jest.fn(() => mockCardEl);
 
-    // Simulate rendering an opponent card
     const cardIndex = 1;
     mockCardEl.setAttribute("data-testid", `opponent-card-${cardIndex}`);
-    
+
     expect(mockCardEl.setAttribute).toHaveBeenCalledWith("data-testid", "opponent-card-1");
   });
 
@@ -369,9 +352,8 @@ describe("DOM Integration Tests", () => {
     };
     global.document.createElement = jest.fn(() => mockCardEl);
 
-    // Simulate rendering discard pile top card
     mockCardEl.setAttribute("data-testid", "discard-top-card");
-    
+
     expect(mockCardEl.setAttribute).toHaveBeenCalledWith("data-testid", "discard-top-card");
   });
 
@@ -383,20 +365,18 @@ describe("DOM Integration Tests", () => {
     };
     global.document.createElement = jest.fn(() => mockRestartBtn);
 
-    // Simulate creating restart button
     mockRestartBtn.setAttribute("data-testid", "restart-button");
-    
+
     expect(mockRestartBtn.setAttribute).toHaveBeenCalledWith("data-testid", "restart-button");
   });
 });
 
-// --- Performance Tests ---
 describe("Performance Tests", () => {
   test("deck creation should be fast", () => {
     const start = Date.now();
     createDeck();
     const end = Date.now();
-    expect(end - start).toBeLessThan(100); // Should complete in less than 100ms
+    expect(end - start).toBeLessThan(100); 
   });
 
   test("shuffling should be fast", () => {
@@ -404,6 +384,6 @@ describe("Performance Tests", () => {
     const start = Date.now();
     shuffleDeck(deck);
     const end = Date.now();
-    expect(end - start).toBeLessThan(50); // Should complete in less than 50ms
+    expect(end - start).toBeLessThan(50); 
   });
 });

@@ -1,4 +1,3 @@
-// Constants and game state variables
 const colors = ["red", "green", "blue", "yellow"];
 const numbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const actionCards = ["skip", "reverse", "draw2"];
@@ -9,11 +8,10 @@ let discardPile = [];
 let playerHand = [];
 let opponentHand = [];
 let currentPlayer = "player";
-let direction = 1; // 1 for clockwise, -1 for counter-clockwise
+let direction = 1; 
 let unoCalled = false;
 let gameActive = false;
 
-// DOM elements
 const drawDeckEl = document.getElementById("draw-deck");
 const discardPileEl = document.getElementById("discard-pile");
 const playerHandEl = document.getElementById("player-hand");
@@ -23,7 +21,6 @@ const unoBtnEl = document.getElementById("uno-btn");
 const turnDisplayEl = document.getElementById("turn-display");
 const colorPickerModal = document.getElementById("color-picker-modal");
 
-// Event Listeners
 if (drawDeckEl) {
   drawDeckEl.addEventListener("click", handleDrawCard);
 }
@@ -37,7 +34,6 @@ if (colorPickerModal) {
   colorPickerModal.addEventListener("click", handleColorSelection);
 }
 
-// Game Initialization
 document.addEventListener("DOMContentLoaded", startGame);
 
 function startGame() {
@@ -45,7 +41,6 @@ function startGame() {
   deck = createDeck();
   shuffleDeck(deck);
 
-  // Clear hands and discard pile from previous game
   playerHand = [];
   opponentHand = [];
   discardPile = [];
@@ -58,7 +53,6 @@ function startGame() {
 
   removeRestartButton();
 
-  // Start discard pile with a non-wild card
   let initialCard = drawCard();
   while (
     initialCard &&
@@ -71,7 +65,7 @@ function startGame() {
   if (initialCard) {
     discardPile.push(initialCard);
   } else {
-    // Fallback in case deck is empty after shuffling wild cards back
+
     deck = createDeck();
     shuffleDeck(deck);
     initialCard = drawCard();
@@ -82,10 +76,9 @@ function startGame() {
   displayMessage("Game started! Your turn.");
 }
 
-// Deck functions
 function createDeck() {
   const newDeck = [];
-  // Numbered cards
+
   for (const color of colors) {
     newDeck.push({ color, value: "0" });
     for (let i = 1; i <= 9; i++) {
@@ -93,7 +86,7 @@ function createDeck() {
       newDeck.push({ color, value: String(i) });
     }
   }
-  // Action cards
+
   for (const color of colors) {
     for (let i = 0; i < 2; i++) {
       newDeck.push({ color, value: "skip" });
@@ -101,7 +94,7 @@ function createDeck() {
       newDeck.push({ color, value: "draw2" });
     }
   }
-  // Wild cards
+
   for (let i = 0; i < 4; i++) {
     newDeck.push({ color: "wild", value: "wild" });
     newDeck.push({ color: "wild", value: "wildDraw4" });
@@ -123,7 +116,7 @@ function drawCard() {
       gameActive = false;
       return null;
     }
-    // Take all but the top card from discard pile to form a new deck
+
     const topCard = discardPile.pop();
     deck = discardPile;
     discardPile = [topCard];
@@ -140,7 +133,6 @@ function dealCards() {
   }
 }
 
-// Rendering functions
 function renderGame() {
   if (!gameActive) return;
   renderHand(playerHand, playerHandEl, "player");
@@ -156,13 +148,12 @@ function renderHand(hand, handEl, owner) {
   hand.forEach((card, index) => {
     const cardEl = document.createElement("div");
     cardEl.classList.add("card", card.color);
-    
-    // Add data-testid for cards
+
     if (owner === "player") {
       cardEl.setAttribute("data-testid", `player-card-${index}`);
       cardEl.dataset.color = card.color;
       cardEl.dataset.value = card.value;
-      // Add playability class for visual feedback
+
       if (isCardPlayable(card)) {
         cardEl.classList.add("playable");
       }
@@ -203,8 +194,7 @@ function renderDiscardPile() {
   if (discardPile.length > 0) {
     const topCard = discardPile[discardPile.length - 1];
     const cardEl = document.createElement("div");
-    // Use the topCard.color directly to display the chosen color
-    // This will be "red", "green", "blue", or "yellow" if a wild card was played
+
     cardEl.classList.add("card", topCard.color);
     cardEl.dataset.color = topCard.color;
     cardEl.dataset.value = topCard.value;
@@ -219,10 +209,10 @@ function renderDiscardPile() {
       cardContent = '<div class="card-icon">+2</div>';
     } else if (topCard.value === "wild") {
       cardContent = '<div class="card-content">WILD</div>';
-      // Add a visual indicator for the wild card, but the classList already has the new color
+
     } else if (topCard.value === "wildDraw4") {
       cardContent = '<div class="card-content">+4</div>';
-      // Add a visual indicator for the wild card, but the classList already has the new color
+
     } else {
       cardContent = `<div class="card-content">${topCard.value}</div>`;
     }
@@ -232,11 +222,9 @@ function renderDiscardPile() {
   }
 }
 
-// Game logic
 function isCardPlayable(card) {
   const topCard = discardPile[discardPile.length - 1];
 
-  // Check if the discard pile is empty first.
   if (!topCard) {
     return card.color === "wild";
   }
@@ -287,22 +275,18 @@ function handlePlayCard(e) {
   playerHand.splice(cardIndex, 1);
   discardPile.push(cardToPlay);
 
-  // Reset unoCalled flag after a card is played
   unoCalled = false;
 
-  // Check for winning conditions after playing the card
   if (playerHand.length === 0) {
     endGame("Player");
     return;
   }
 
-  // Handle wild cards. The game logic continues in the color selection handler.
   if (cardToPlay.color === "wild" || cardToPlay.value === "wildDraw4") {
     showColorPicker();
     return;
   }
 
-  // Handle action cards and proceed to the next turn
   handleActionCard(cardToPlay);
   nextTurn();
 }
@@ -316,7 +300,6 @@ function handleDrawCard() {
   playerHand.push(card);
   displayMessage(`You drew a card.`);
 
-  // If the drawn card is playable, allow the player to play it
   if (isCardPlayable(card)) {
     displayMessage(`You drew a playable card. You can play it or keep it.`);
   } else {
@@ -391,17 +374,15 @@ function handleColorSelection(e) {
       hideColorPicker();
       displayMessage(`Wild card played. The new color is ${selectedColor}.`);
 
-      // Check if this was the last card and the player won
       if (playerHand.length === 0) {
         endGame("Player");
         return;
       }
 
-      // Check for wild draw 4
       if (topCard.value === "wildDraw4") {
         handleActionCard(topCard);
       } else if (gameActive) {
-        // Only call next turn if the game is still active
+
         nextTurn();
       }
     }
@@ -410,13 +391,12 @@ function handleColorSelection(e) {
 
 function nextTurn() {
   if (!gameActive) {
-    // If the game is not active, do not proceed with the next turn
+
     return;
   }
 
   currentPlayer = currentPlayer === "player" ? "opponent" : "player";
 
-  // Opponent turn logic
   if (currentPlayer === "opponent") {
     setTimeout(opponentTurn, 2000);
   }
@@ -431,7 +411,6 @@ function opponentTurn() {
   let playedCard = false;
   let cardToPlay;
 
-  // Check for playable cards
   for (let i = 0; i < opponentHand.length; i++) {
     if (isCardPlayable(opponentHand[i])) {
       cardToPlay = opponentHand.splice(i, 1)[0];
@@ -441,13 +420,12 @@ function opponentTurn() {
     }
   }
 
-  // If no playable card, draw one
   if (!playedCard) {
     const newCard = drawCard();
     if (newCard) {
       opponentHand.push(newCard);
       displayMessage("Opponent drew a card.");
-      // If the drawn card is playable, play it
+
       if (isCardPlayable(newCard)) {
         cardToPlay = opponentHand.pop();
         discardPile.push(cardToPlay);
@@ -459,18 +437,15 @@ function opponentTurn() {
     }
   }
 
-  // Check for UNO
   if (opponentHand.length === 1) {
     displayMessage("Opponent called UNO!");
   }
 
-  // Check for opponent win
   if (opponentHand.length === 0) {
     endGame("Opponent");
     return;
   }
 
-  // Handle action cards played by opponent only if a card was played
   if (playedCard) {
     if (cardToPlay.color === "wild" || cardToPlay.value === "wildDraw4") {
       const newColor = colors[Math.floor(Math.random() * colors.length)];
@@ -490,7 +465,6 @@ function endGame(winner) {
   gameActive = false;
   displayMessage(`${winner} wins the game!`);
 
-  // Add a 'Play Again' button
   const restartBtn = document.createElement("button");
   restartBtn.textContent = "Play Again";
   restartBtn.id = "restart-btn";
